@@ -548,13 +548,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-text); bo
 .booking-days li { font-size: .72rem; font-weight: 650; padding: .45rem .55rem; border-radius: 8px; border: 1px solid var(--line-strong); color: var(--muted); transition: background .35s var(--ease), color .35s, border-color .35s, transform .35s var(--ease); }
 .booking-days li.on { background: var(--grad); color: var(--on-accent); border-color: transparent; transform: translateY(-2px); box-shadow: 0 8px 20px -10px var(--glow); }
 
-/* Progress dots (desktop pinned mode only) */
-.scene-dots { display: none; }
-.scene-dots button { width: 14px; height: 14px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
-.scene-dots span { display: block; width: 8px; height: 8px; border-radius: 999px; background: var(--line-strong); transition: height .4s var(--ease), background .3s, box-shadow .3s; }
-.scene-dots button[aria-current="true"] span { height: 34px; background: var(--grad); box-shadow: 0 0 14px var(--glow); }
-.scene-dots button:hover span { background: var(--accent-text); }
-.scene-dots button[aria-current="true"] { height: 40px; }
 
 .scenes-canvas { display: none; }
 
@@ -577,7 +570,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-text); bo
 .scenes-3d.anim .scene:nth-of-type(2) .scene-art { order: 0; }
 .scenes-3d.anim .scene-copy { will-change: transform, opacity; max-width: 34rem; }
 .scenes-3d.anim .scenes-3d-ready .scene-art { visibility: hidden; }
-.scenes-3d.anim .scene-dots { display: flex; flex-direction: column; align-items: center; gap: .7rem; position: absolute; right: max(1.25rem, calc((100vw - var(--wrap)) / 2 - 2.5rem)); top: 50%; transform: translateY(-50%); z-index: 2; }
 @media (max-width: 1100px) { .scenes-3d.anim .scene { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
 /* ---------- SVG illustrations ---------- */
@@ -656,6 +648,74 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-text); bo
   .scenes-3d.anim .booking-clock { font-size: 1.7rem; }
   .scenes-3d.anim .booking-days li { font-size: .66rem; padding: .32rem .38rem; }
   .scenes-3d.anim .scene-meta { font-size: .74rem; }
-  .scenes-3d.anim .scene-dots { right: .55rem; top: 34%; gap: .55rem; }
   .scenes-3d.anim .scenes-3d-ready .scene-hint { left: 50%; top: 84px; bottom: auto; white-space: nowrap; font-size: .74rem; }
+}
+
+/* =====================================================================
+   SECTION NAVIGATOR (home page): right-hand rail to jump between sections.
+   Desktop: dots; the current one is a tall gradient bar and its label shows (always when there is room
+   beside the content, otherwise briefly on arrival); other labels appear on hover/focus.
+   Phones: compact round icon pills, always visible; the current one is highlighted, plus "You are here".
+   ===================================================================== */
+.section-nav { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 90; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.section-nav a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 30px; padding: 0 4px; color: var(--text); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.section-nav .sn-dot { flex: none; width: 9px; height: 9px; border-radius: 999px; background: var(--line-strong); transition: height .4s var(--ease), width .3s var(--ease), background .3s, box-shadow .3s; }
+.section-nav a:hover .sn-dot { background: var(--accent-text); }
+.section-nav a[aria-current="location"] .sn-dot { width: 10px; height: 30px; background: var(--grad); box-shadow: 0 0 14px var(--glow); }
+.section-nav .sn-label {
+  display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap;
+  padding: .32rem .75rem .32rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 650;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--line-strong);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  opacity: 0; transform: translateX(10px); pointer-events: none;
+  transition: opacity .25s var(--ease), transform .3s var(--ease), background .3s, color .3s;
+}
+.section-nav .sn-label svg { width: 15px; height: 15px; flex: none; }
+.section-nav .sn-label b { font-family: var(--mono); font-weight: 700; margin-right: .1rem; }
+.section-nav a:hover .sn-label, .section-nav a:focus-visible .sn-label,
+.section-nav.roomy a[aria-current="location"] .sn-label, .section-nav a.peek .sn-label { opacity: 1; transform: none; pointer-events: auto; }
+.section-nav a[aria-current="location"] .sn-label { background: var(--grad); color: var(--on-accent); border-color: transparent; box-shadow: 0 8px 22px -10px var(--glow); }
+.section-nav a:focus-visible { outline: none; }
+.section-nav a:focus-visible .sn-label { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.nav-open .section-nav, .nav-open .you-are-here { opacity: 0; pointer-events: none; }
+
+.you-are-here { display: none; }
+
+/* Fade used to jump far without scrolling through the animations in between */
+.jump-veil { position: fixed; inset: 0; z-index: 95; background: var(--bg); opacity: 0; pointer-events: none; transition: opacity .16s ease; }
+.jump-veil.on { opacity: 1; }
+
+@media (max-width: 760px) {
+  .section-nav { right: 6px; gap: 6px; }
+  .section-nav a { min-height: 0; padding: 0; gap: 0; }
+  .section-nav .sn-dot { display: none; }
+  .section-nav .sn-label {
+    opacity: 1; transform: none; pointer-events: auto; width: 32px; height: 32px; padding: 0; justify-content: center; gap: 0;
+    background: color-mix(in srgb, var(--bg) 80%, transparent); transition: width .35s var(--ease), padding .35s var(--ease), background .3s, color .3s, transform .3s var(--ease);
+  }
+  .section-nav .sn-text { display: inline-block; max-width: 0; overflow: hidden; transition: max-width .35s var(--ease); }
+  .section-nav a[aria-current="location"] .sn-label { transform: scale(1.12); }
+  /* "peek": briefly show every name so the icons are easy to learn */
+  .section-nav.peek-all .sn-label { width: auto; padding: 0 .7rem 0 .55rem; gap: .4rem; }
+  .section-nav.peek-all .sn-text { max-width: 12rem; }
+  .section-nav.peek-all a[aria-current="location"] .sn-label { transform: none; }
+
+  /* keep page content clear of the rail */
+  .has-section-nav main .wrap, .has-section-nav .site-footer .wrap { width: auto; margin-left: 1.25rem; margin-right: 3.1rem; }
+  .has-section-nav .scenes-stage { width: auto; margin-left: 1.25rem; margin-right: 3.1rem; }
+  .scenes-3d.anim .has-section-nav .scenes-stage { margin: 0; }
+  .scenes-3d.anim .has-section-nav .scene { padding-right: 3.1rem; }
+  .scenes-3d.anim .scene-copy { margin-right: -3.1rem; padding-right: 3.1rem; }
+
+  .you-are-here {
+    display: flex; align-items: center; gap: .5rem; position: fixed; z-index: 95; left: 50%; top: 76px;
+    transform: translate(-50%, -6px); margin: 0; padding: .35rem .85rem; border-radius: 999px; max-width: calc(100vw - 6rem);
+    font-size: .76rem; white-space: nowrap; background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line-strong);
+    opacity: 0; pointer-events: none; transition: opacity .3s var(--ease), transform .3s var(--ease), top .45s var(--ease);
+  }
+  .you-are-here span { color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .64rem; }
+  .you-are-here strong { font-weight: 700; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; overflow: hidden; text-overflow: ellipsis; }
+  .you-are-here.show { opacity: 1; transform: translate(-50%, 0); }
+  .site-header.is-hidden ~ .you-are-here { top: 10px; }
 }

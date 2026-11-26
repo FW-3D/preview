@@ -1,6 +1,6 @@
 // F.W.D. services: three full-screen, scroll-driven scenes.
 //   3D mode (html data-scenes="3d": desktop and capable phones): the stage pins; scroll moves through the scenes, crossfades the text,
-//   lights the progress dots, and drives one Three.js canvas whose camera glides from scene to scene:
+//   and drives one Three.js canvas whose camera glides from scene to scene:
 //     1 Print my file    – an STL drops onto the build plate and prints layer by layer
 //     2 Help me create   – a rough pencil sketch morphs into a finished 3D model
 //     3 Rent printer time – a printer with a ticking clock and the week filling up
@@ -13,7 +13,6 @@
   var sec = document.getElementById('scenes');
   if (!sec) return;
   var scenes = Array.prototype.slice.call(sec.querySelectorAll('.scene'));
-  var dots = Array.prototype.slice.call(sec.querySelectorAll('.scene-dots button'));
   var N = scenes.length;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 3D mode is decided in index.html's <head> (data-scenes): desktop and capable phones; older/low-power devices stack.
@@ -78,18 +77,9 @@
     if (best !== active) {
       active = best;
       scenes.forEach(function (el, i) { el.classList.toggle('is-active', i === best); if (i === best) el.classList.add('is-visible'); });
-      dots.forEach(function (d, i) { d.setAttribute('aria-current', String(i === best)); });
     }
     setBooking((s - 2) / 0.62);
   }
-  dots.forEach(function (d) {
-    d.addEventListener('click', function () {
-      var i = +d.getAttribute('data-go');
-      var range = sec.offsetHeight - window.innerHeight;
-      var top = sec.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: top + ((i + 0.55) / N) * range, behavior: 'smooth' });
-    });
-  });
   var ticking = false;
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; layout(scrollS()); }); } }, { passive: true });
   window.addEventListener('resize', function () { layout(scrollS()); });
@@ -429,6 +419,8 @@
     }
 
     var smoothS = scrollS(), t0 = null;
+    // After a jump from the section navigator, snap straight to the new spot (no fly-through).
+    document.addEventListener('fwd:jump', function () { smoothS = scrollS(); yawVel = 0; });
     function frame(now) {
       if (t0 === null) t0 = now;
       var time = (now - t0) / 1000;
