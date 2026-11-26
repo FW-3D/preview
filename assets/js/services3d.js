@@ -1,11 +1,12 @@
 // F.W.D. services: three full-screen, scroll-driven scenes.
-//   Desktop (html.fx-full, motion allowed): the stage pins; scroll moves through the scenes, crossfades the text,
+//   3D mode (html data-scenes="3d": desktop and capable phones): the stage pins; scroll moves through the scenes, crossfades the text,
 //   lights the progress dots, and drives one Three.js canvas whose camera glides from scene to scene:
 //     1 Print my file    – an STL drops onto the build plate and prints layer by layer
 //     2 Help me create   – a rough pencil sketch morphs into a finished 3D model
 //     3 Rent printer time – a printer with a ticking clock and the week filling up
-//   Everything else (phones, low power, reduced motion): scenes stack, each animates its SVG once when it scrolls in.
-// Plain script; Three.js is pulled in with import() only on desktop. If that fails, the SVGs stay as the visuals.
+//   Everything else (older / low-power devices, reduced motion): scenes stack, each animates its SVG once.
+//   In 3D mode you can drag sideways to spin the model and pinch to zoom; vertical swipes still scroll the page.
+// Plain script; Three.js is pulled in with import() only in 3D mode. If that fails, the SVGs stay as the visuals.
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -15,7 +16,8 @@
   var dots = Array.prototype.slice.call(sec.querySelectorAll('.scene-dots button'));
   var N = scenes.length;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var pinned = root.getAttribute('data-fx') === 'full' && !reduce;
+  // 3D mode is decided in index.html's <head> (data-scenes): desktop and capable phones; older/low-power devices stack.
+  var pinned = root.getAttribute('data-scenes') === '3d' && !reduce;
 
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var smoothstep = function (a, b, v) { var t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -100,8 +102,12 @@
   function start3D(THREE) {
     var host = sec.querySelector('.scenes-canvas');
     var stage = sec.querySelector('.scenes-stage');
-    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    var touch = window.matchMedia('(pointer: coarse)').matches;
+    // Phones: no MSAA and at most 1.5x pixels (sharp enough, much lighter on battery); desktop up to 2x.
+    var MAX_PR = touch ? 1.5 : 2;
+    var pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PR);
+    var renderer = new THREE.WebGLRenderer({ antialias: !touch, alpha: true, powerPreference: touch ? 'default' : 'high-performance' });
+    renderer.setPixelRatio(pixelRatio);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.localClippingEnabled = true;
@@ -356,35 +362,97 @@
       { pos: new THREE.Vector3(2 * GAP, 250, 1060), look: new THREE.Vector3(2 * GAP, 125, 0) },
     ];
     var camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), pointer = { x: 0, y: 0 }, sp = { x: 0, y: 0 };
-    window.addEventListener('pointermove', function (e) { pointer.x = e.clientX / window.innerWidth * 2 - 1; pointer.y = e.clientY / window.innerHeight * 2 - 1; }, { passive: true });
+    if (!touch) window.addEventListener('pointermove', function (e) { pointer.x = e.clientX / window.innerWidth * 2 - 1; pointer.y = e.clientY / window.innerHeight * 2 - 1; }, { passive: true });
 
-    var width = 1, height = 1;
+    var width = 1, height = 1, portrait = false;
     function resize() {
       var r = stage.getBoundingClientRect();
       width = Math.max(1, r.width); height = Math.max(1, r.height);
+      portrait = width < 760;
+      renderer.setPixelRatio(pixelRatio);
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      // Shift the 3D to the right half, next to the text.
-      camera.setViewOffset(width, height, -width * (width > 1100 ? 0.2 : 0.17), 0, width, height);
+      // Desktop: 3D in the right half, next to the text. Phones: 3D in the top part, text below.
+      if (portrait) camera.setViewOffset(width, height, 0, height * 0.17, width, height);
+      else camera.setViewOffset(width, height, -width * (width > 1100 ? 0.2 : 0.17), 0, width, height);
       camera.updateProjectionMatrix();
     }
     new ResizeObserver(resize).observe(stage);
     resize();
 
+    // ---------- Touch / mouse: drag sideways to spin the model, pinch to zoom ----------
+    // The canvas has touch-action: pan-y, so vertical swipes still scroll the page natively;
+    // only sideways drags and two-finger pinches reach this code.
+    var yaw = [0, 0, 0], yawVel = 0, zoom = 1, zoomTarget = 1, activeScene = 0, pts = new Map(), pinch = null;
+    var spread = function () { var a = Array.from(pts.values()); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
+    function interacted() { if (!sec.classList.contains('interacted')) sec.classList.add('interacted'); }
+    host.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { host.setPointerCapture(e.pointerId); } catch (err) { /* not critical */ }
+      if (pts.size === 2) pinch = { d: spread(), z: zoomTarget };
+      yawVel = 0; host.classList.add('is-dragging');
+    });
+    host.addEventListener('pointermove', function (e) {
+      var p = pts.get(e.pointerId); if (!p) return;
+      var dx = e.clientX - p.x;
+      p.x = e.clientX; p.y = e.clientY;
+      if (pts.size === 1) {
+        var d = dx * (touch ? 0.0075 : 0.006);
+        yaw[activeScene] += d; yawVel = clamp(d, -0.04, 0.04); interacted();
+      } else if (pts.size === 2 && pinch) {
+        zoomTarget = clamp(pinch.z * spread() / pinch.d, 0.6, 1.7); interacted();
+      }
+      sec.dataset.yaw = yaw[activeScene].toFixed(2); sec.dataset.zoom = zoomTarget.toFixed(2);
+    });
+    var release = function (e) {
+      pts.delete(e.pointerId);
+      if (pts.size < 2) pinch = null;
+      if (!pts.size) host.classList.remove('is-dragging');
+    };
+    host.addEventListener('pointerup', release);
+    host.addEventListener('pointercancel', release); // the browser took over (page scroll): stop spinning
+
+    // ---------- Smoothness: adaptive pixel ratio ----------
+    // If frames are slow on this device, step the pixel ratio down instead of stuttering.
+    var slow = 0, frames = 0, lastNow = 0;
+    function watchSpeed(now) {
+      var dt = lastNow ? now - lastNow : 16; lastNow = now;
+      if (dt > 200) return;              // just came back from a pause
+      frames++;
+      slow = slow * 0.95 + (dt > 34 ? 0.05 : 0);
+      if (frames > 90 && slow > 0.5 && pixelRatio > (touch ? 0.85 : 1)) {
+        pixelRatio = Math.max(touch ? 0.85 : 1, pixelRatio - 0.35);
+        resize(); frames = 0; slow = 0;
+        sec.dataset.pr = pixelRatio.toFixed(2);
+      }
+    }
+
     var smoothS = scrollS(), t0 = null;
     function frame(now) {
       if (t0 === null) t0 = now;
       var time = (now - t0) / 1000;
+      watchSpeed(now);
       var target = scrollS();
       smoothS += (target - smoothS) * 0.14;
       var s = smoothS, i = Math.min(N - 1, Math.floor(s)), local = s - i;
       layout(target);
+
+      // The scene on screen takes the drags; the others ease back to their own motion.
+      var nowScene = Math.min(N - 1, Math.max(0, Math.round(s - 0.38)));
+      if (nowScene !== activeScene) { activeScene = nowScene; zoomTarget = 1; yawVel = 0; }
+      if (!pts.size) { yaw[activeScene] += yawVel; yawVel *= 0.86; } // short, soft momentum
+      for (var j = 0; j < N; j++) if (j !== activeScene) yaw[j] *= 0.94;
+      zoom += (zoomTarget - zoom) * 0.15;
 
       // camera: hold on scene i, then glide to i+1 in the last part of the segment (with a little arc)
       var k = i < N - 1 ? ease(smoothstep(0.8, 0.995, local)) : 0;
       var a = views[i], b = views[Math.min(N - 1, i + 1)];
       camPos.lerpVectors(a.pos, b.pos, k); camLook.lerpVectors(a.look, b.look, k);
       camPos.y += Math.sin(k * Math.PI) * 140; camPos.z += Math.sin(k * Math.PI) * 160;
+      // Tall phone screens show less width: step back so the model still fits, then apply the pinch zoom.
+      var fit = portrait ? Math.max(1, 0.95 / camera.aspect) : 1;
+      camPos.sub(camLook).multiplyScalar(fit / zoom).add(camLook);
       sp.x += (pointer.x - sp.x) * 0.05; sp.y += (pointer.y - sp.y) * 0.05;
       camera.position.set(camPos.x + sp.x * 30, camPos.y - sp.y * 18, camPos.z);
       camera.lookAt(camLook);
@@ -393,14 +461,18 @@
       scene1(i === 0 ? local : 1, time);
       scene2(i === 1 ? local : i > 1 ? 1 : 0);
       scene3(i === 2 ? local : 0, time);
+      for (var g = 0; g < N; g++) groups[g].rotation.y += yaw[g];
       renderer.render(scene, camera);
       if (!sec.classList.contains('scenes-3d-ready')) sec.classList.add('scenes-3d-ready');
     }
+    // Only render while the section is on screen and the tab is visible (battery-friendly).
     var visible = false, running = false;
     function update() {
       var on = visible && !document.hidden;
       if (on === running) return;
-      running = on; renderer.setAnimationLoop(on ? frame : null);
+      running = on; lastNow = 0;
+      renderer.setAnimationLoop(on ? frame : null);
+      sec.dataset.running = String(on);
     }
     new IntersectionObserver(function (e) { visible = e[0].isIntersecting; update(); }).observe(sec);
     document.addEventListener('visibilitychange', update);

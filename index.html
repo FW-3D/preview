@@ -14,21 +14,42 @@
 <meta property="og:url" content="https://fw-3d.github.io/preview/">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=11">
+<link rel="stylesheet" href="assets/css/site.css?v=13">
 <script>/* Mark dark mode before first paint, so the 3D logo and glows start in the right colours. */(function(){document.documentElement.classList.toggle("is-dark",window.matchMedia("(prefers-color-scheme: dark)").matches);})();</script>
 <script>
-  // Pick how much 3D this device gets, before the page is drawn:
-  // full = desktop, lite = phones / low power, off = no WebGL, reduced motion or data saver (flat logo instead).
+  // Pick how much 3D this device gets, before the page is drawn.
+  // Hero logo (data-fx): full = desktop, lite = phones / low power, off = no WebGL, reduced motion or data saver.
+  // Services scenes (data-scenes): "3d" = pinned, scroll-driven 3D scenes (desktop AND capable phones),
+  //   "lite" = stacked scenes with light SVG animations (older / low-power devices, reduced motion, data saver).
+  //   Capable = WebGL2 on a real GPU (not a software renderer or an old mobile GPU), textures ≥ 4096,
+  //   and, where the browser reports them, ≥ 4 GB memory and ≥ 4 CPU cores.
+  //   Override for comparing: add ?scenes=3d or ?scenes=lite to the address.
   (function () {
     var d = document.documentElement, mm = function (q) { return window.matchMedia(q).matches; };
     var reduce = mm('(prefers-reduced-motion: reduce)');
     if (!reduce) d.classList.add('anim');
-    var gl = false;
-    try { var c = document.createElement('canvas'); gl = !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) {}
-    var saver = navigator.connection && navigator.connection.saveData;
-    var mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
+    var gl = false, gl2 = false, maxTex = 0, renderer = '';
+    try {
+      var c = document.createElement('canvas'), g2 = c.getContext('webgl2'), g = g2 || c.getContext('webgl');
+      gl = !!g; gl2 = !!g2;
+      if (g) {
+        maxTex = g.getParameter(g.MAX_TEXTURE_SIZE) || 0;
+        var dbg = g.getExtension('WEBGL_debug_renderer_info');
+        renderer = String(dbg ? g.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER) || '');
+        var lose = g.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      }
+    } catch (e) {}
+    var saver = !!(navigator.connection && navigator.connection.saveData);
+    var memKnown = navigator.deviceMemory, coresKnown = navigator.hardwareConcurrency;
+    var mem = memKnown || 8, cores = coresKnown || 8;
     var fx = (!gl || reduce || saver || mem <= 2) ? 'off' : (mm('(max-width: 760px)') || mm('(pointer: coarse)') || cores <= 4 || mem <= 4) ? 'lite' : 'full';
     d.classList.add('fx-' + fx); d.dataset.fx = fx;
+
+    var weakGpu = /SwiftShader|llvmpipe|Software|Mali-(4|T[0-8])|Adreno \(TM\) [2-5]\d\d|PowerVR SGX|PowerVR Rogue G6/i.test(renderer);
+    var capable = gl2 && !reduce && !saver && !weakGpu && maxTex >= 4096 && (!memKnown || memKnown >= 4) && (!coresKnown || coresKnown >= 4);
+    var force = (location.search.match(/[?&]scenes=(3d|lite)\b/) || [])[1];
+    var scenes = force === '3d' && gl2 && !reduce ? '3d' : force === 'lite' ? 'lite' : capable ? '3d' : 'lite';
+    d.dataset.scenes = scenes; if (scenes === '3d') d.classList.add('scenes-3d');
   })();
 </script>
 <script type="importmap">
@@ -37,14 +58,14 @@
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
-<script src="assets/js/site.js?v=11" defer></script>
+<script src="assets/js/site.js?v=13" defer></script>
 <!-- Classic scripts (not modules), so the page also works when index.html is opened straight from the folder.
      Three.js itself is pulled in with import() from the CDN only when needed. -->
-<script src="assets/js/logo-data.js?v=11" defer></script>
-<script src="assets/js/hero3d.js?v=11" defer></script>
-<script src="assets/js/stl-core.js?v=11" defer></script>
-<script src="assets/js/stl-viewer.js?v=11" defer></script>
-<script src="assets/js/services3d.js?v=11" defer></script>
+<script src="assets/js/logo-data.js?v=13" defer></script>
+<script src="assets/js/hero3d.js?v=13" defer></script>
+<script src="assets/js/stl-core.js?v=13" defer></script>
+<script src="assets/js/stl-viewer.js?v=13" defer></script>
+<script src="assets/js/services3d.js?v=13" defer></script>
 </head>
 <body>
 <div class="preview-banner" role="note" style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:300;padding:.45rem .95rem;border-radius:999px;background:var(--grad,#FF3D6E);color:#222120;font:700 .78rem/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.03em;white-space:nowrap;box-shadow:0 8px 24px -8px rgba(0,0,0,.55);pointer-events:none">Preview — work in progress</div>
@@ -217,6 +238,7 @@
           </div>
         </article>
 
+        <p class="scene-hint" aria-hidden="true"><span class="mouse-only">Drag to spin the model</span><span class="touch-only">Swipe sideways to spin · pinch to zoom</span></p>
         <nav class="scene-dots" aria-label="Services">
           <button type="button" data-go="0" aria-label="1: Print my file"><span></span></button>
           <button type="button" data-go="1" aria-label="2: Help me create"><span></span></button>

@@ -519,7 +519,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-text); bo
 /* =====================================================================
    SERVICES SCENES
    Default (phones, low power, reduced motion, no JS): stacked scenes with SVG illustrations.
-   Desktop (html.fx-full.anim): one pinned full-screen stage; services3d.js crossfades the scenes
+   3D mode (html.scenes-3d.anim: desktop and capable phones): one pinned full-screen stage; services3d.js crossfades the scenes
    with scroll and draws the 3D. The SVGs stay as the fallback until the 3D is ready.
    ===================================================================== */
 .services { padding-top: clamp(4.5rem, 11vw, 8.5rem); position: relative; }
@@ -559,25 +559,26 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-text); bo
 .scenes-canvas { display: none; }
 
 /* ---------- Desktop: pinned, scroll-driven ---------- */
-.fx-full.anim .scenes { height: 400vh; position: relative; }
-.fx-full.anim .scenes-stage { position: sticky; top: 0; height: 100vh; width: 100%; margin: 0; padding: 0; display: block; overflow: hidden; }
-.fx-full.anim .scenes-stage::before {
+.scenes-3d.anim .scenes { height: 400vh; height: 400svh; position: relative; }
+.scenes-3d.anim .scenes-stage { position: sticky; top: 0; height: 100vh; height: 100svh; width: 100%; margin: 0; padding: 0; display: block; overflow: hidden; }
+.scenes-3d.anim .scenes-stage::before {
   content: ""; position: absolute; inset: -20%; pointer-events: none;
   background: radial-gradient(40% 45% at calc(62% + var(--s, 0) * 4%) 50%, var(--glow-soft), transparent 70%),
               radial-gradient(30% 35% at calc(80% - var(--s, 0) * 6%) calc(30% + var(--s, 0) * 10%), color-mix(in srgb, var(--a2) 18%, transparent), transparent 70%);
 }
-.fx-full.anim .scenes-canvas { display: block; position: absolute; inset: 0; }
-.fx-full.anim .scenes-canvas canvas { width: 100%; height: 100%; display: block; }
-.fx-full.anim .scene {
+.scenes-3d.anim .scenes-canvas { display: block; position: absolute; inset: 0; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
+.scenes-3d.anim .scenes-canvas.is-dragging { cursor: grabbing; }
+.scenes-3d.anim .scenes-canvas canvas { width: 100%; height: 100%; display: block; }
+.scenes-3d.anim .scene {
   position: absolute; inset: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem;
   padding: 80px max(1.25rem, calc((100vw - var(--wrap)) / 2)) 40px; opacity: 0; pointer-events: none;
 }
-.fx-full.anim .scene.is-active { pointer-events: auto; }
-.fx-full.anim .scene:nth-of-type(2) .scene-art { order: 0; }
-.fx-full.anim .scene-copy { will-change: transform, opacity; max-width: 34rem; }
-.fx-full.anim .scenes-3d-ready .scene-art { visibility: hidden; }
-.fx-full.anim .scene-dots { display: flex; flex-direction: column; align-items: center; gap: .7rem; position: absolute; right: max(1.25rem, calc((100vw - var(--wrap)) / 2 - 2.5rem)); top: 50%; transform: translateY(-50%); z-index: 2; }
-@media (max-width: 1100px) { .fx-full.anim .scene { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.scenes-3d.anim .scene.is-active .scene-copy { pointer-events: auto; } /* only the text/button take clicks; the rest of the stage is the 3D, which you can drag */
+.scenes-3d.anim .scene:nth-of-type(2) .scene-art { order: 0; }
+.scenes-3d.anim .scene-copy { will-change: transform, opacity; max-width: 34rem; }
+.scenes-3d.anim .scenes-3d-ready .scene-art { visibility: hidden; }
+.scenes-3d.anim .scene-dots { display: flex; flex-direction: column; align-items: center; gap: .7rem; position: absolute; right: max(1.25rem, calc((100vw - var(--wrap)) / 2 - 2.5rem)); top: 50%; transform: translateY(-50%); z-index: 2; }
+@media (max-width: 1100px) { .scenes-3d.anim .scene { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
 /* ---------- SVG illustrations ---------- */
 .scene-art .art-plate { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
@@ -628,3 +629,33 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-text); bo
 @keyframes art-tick-on { to { stroke: var(--a2); } }
 @keyframes art-head { from { transform: translateX(-46px); } to { transform: translateX(46px); } }
 @keyframes art-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* Drag hint (3D mode), fades out after the first spin */
+.scene-hint { display: none; }
+.scenes-3d.anim .scenes-3d-ready .scene-hint {
+  display: flex; align-items: center; gap: .5rem; position: absolute; z-index: 2; left: 62%; bottom: 7%; transform: translateX(-50%);
+  margin: 0; padding: .45rem .85rem; border-radius: 999px; font-size: .78rem; font-weight: 600; color: var(--muted);
+  background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--line); pointer-events: none;
+  transition: opacity .6s var(--ease);
+}
+.scenes-3d.anim .interacted .scene-hint { opacity: 0; }
+.scene-hint .touch-only { display: none; }
+@media (pointer: coarse) { .scene-hint .touch-only { display: inline; } .scene-hint .mouse-only { display: none; } }
+
+/* 3D mode on phones: 3D fills the top, text sits at the bottom over a soft fade */
+@media (max-width: 760px) {
+  .scenes-3d.anim .scene { grid-template-columns: 1fr; align-items: end; gap: 0; padding: 0 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
+  .scenes-3d.anim .scene-copy { gap: .45rem; max-width: none; margin-inline: -1.25rem; padding: 2.5rem 1.25rem 0; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 88%, transparent) 2.2rem); }
+  .scenes-3d.anim .scene-art { position: absolute; top: 9%; left: 1.25rem; right: 1.25rem; }
+  .scenes-3d.anim .scene-art svg { max-height: 40svh; }
+  .scenes-3d.anim .scene-num { font-size: 3.4rem; }
+  .scenes-3d.anim .scene-title { font-size: 2rem; }
+  .scenes-3d.anim .scene-line { font-size: .98rem; }
+  .scenes-3d.anim .scene-copy .btn { margin-top: .2rem; min-height: 46px; padding: .65rem 1.2rem; }
+  .scenes-3d.anim .booking { gap: .45rem; margin: .1rem 0; }
+  .scenes-3d.anim .booking-clock { font-size: 1.7rem; }
+  .scenes-3d.anim .booking-days li { font-size: .66rem; padding: .32rem .38rem; }
+  .scenes-3d.anim .scene-meta { font-size: .74rem; }
+  .scenes-3d.anim .scene-dots { right: .55rem; top: 34%; gap: .55rem; }
+  .scenes-3d.anim .scenes-3d-ready .scene-hint { left: 50%; top: 84px; bottom: auto; white-space: nowrap; font-size: .74rem; }
+}
