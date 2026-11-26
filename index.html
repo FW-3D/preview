@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://fw-3d.github.io/preview/">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=14">
+<link rel="stylesheet" href="assets/css/site.css?v=17">
 <script>/* Mark dark mode before first paint, so the 3D logo and glows start in the right colours. */(function(){document.documentElement.classList.toggle("is-dark",window.matchMedia("(prefers-color-scheme: dark)").matches);})();</script>
 <script>
   // Pick how much 3D this device gets, before the page is drawn.
@@ -58,15 +58,16 @@
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
-<script src="assets/js/site.js?v=14" defer></script>
+<script src="assets/js/site.js?v=17" defer></script>
 <!-- Classic scripts (not modules), so the page also works when index.html is opened straight from the folder.
      Three.js itself is pulled in with import() from the CDN only when needed. -->
-<script src="assets/js/logo-data.js?v=14" defer></script>
-<script src="assets/js/hero3d.js?v=14" defer></script>
-<script src="assets/js/stl-core.js?v=14" defer></script>
-<script src="assets/js/stl-viewer.js?v=14" defer></script>
-<script src="assets/js/services3d.js?v=14" defer></script>
-<script src="assets/js/section-nav.js?v=14" defer></script>
+<script src="assets/js/logo-data.js?v=17" defer></script>
+<script src="assets/js/hero3d.js?v=17" defer></script>
+<script src="assets/js/stl-core.js?v=17" defer></script>
+<script src="assets/js/stl-viewer.js?v=17" defer></script>
+<script src="assets/js/services3d.js?v=17" defer></script>
+<script src="assets/js/section-nav.js?v=17" defer></script>
+<script src="assets/js/ideas.js?v=17" defer></script>
 </head>
 <body>
 <div class="preview-banner" role="note" style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:300;padding:.45rem .95rem;border-radius:999px;background:var(--grad,#FF3D6E);color:#222120;font:700 .78rem/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.03em;white-space:nowrap;box-shadow:0 8px 24px -8px rgba(0,0,0,.55);pointer-events:none">Preview — work in progress</div>
@@ -104,6 +105,7 @@
   <a href="#scene-create" data-kind="scene" data-scene="1"><span class="sn-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M13.5 6.5l3 3"/></svg><span class="sn-text"><b>2</b> Help me create</span></span><span class="sn-dot" aria-hidden="true"></span></a>
   <a href="#scene-rent" data-kind="scene" data-scene="2"><span class="sn-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg><span class="sn-text"><b>3</b> Rent printer time</span></span><span class="sn-dot" aria-hidden="true"></span></a>
   <a href="#viewer" data-kind="section"><span class="sn-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19.5 7.7v8.6L12 20.5l-7.5-4.2V7.7z"/><circle cx="12" cy="12" r="2.6"/></svg><span class="sn-text">Check your file</span></span><span class="sn-dot" aria-hidden="true"></span></a>
+  <a href="#ideas" data-kind="section"><span class="sn-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span class="sn-text">Inspiration</span></span><span class="sn-dot" aria-hidden="true"></span></a>
   <a href="#quote" data-kind="section"><span class="sn-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15v9h-8l-4 3.5v-3.5h-3z"/><path d="M8 10h8M8 12.8h5"/></svg><span class="sn-text">Get a quote</span></span><span class="sn-dot" aria-hidden="true"></span></a>
   <a href="#contact" data-kind="section"><span class="sn-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15v11h-15z"/><path d="m4.5 7 7.5 6 7.5-6"/></svg><span class="sn-text">Contact</span></span><span class="sn-dot" aria-hidden="true"></span></a>
 </nav>
@@ -334,11 +336,194 @@
     </div>
   </section>
 
+  <!-- Inspiration & how it works (ideas.js): two compact folds for people new to 3D printing.
+       Gallery pictures are placeholders in assets/img/gallery/: swap them for your own photos (same size ratio 4:3). -->
+  <section id="ideas" class="section ideas" aria-labelledby="ideas-title">
+    <div class="wrap">
+      <div class="section-head ideas-head" data-reveal>
+        <p class="eyebrow"><span class="num">03</span> Inspiration &amp; how it works</p>
+        <h2 id="ideas-title">New to 3D printing? <span class="grad-text">Start here.</span></h2>
+      </div>
+
+      <details class="fold" id="explainer" data-reveal>
+        <summary>
+          <span class="fold-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 19.5 7.7v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7 12 12l7.5-4.3M12 12v8.5"/></svg></span>
+          <span class="fold-title"><strong>How 3D printing works</strong><small>4 quick steps: idea → slicing → printing → finished part</small></span>
+          <span class="fold-toggle"><span class="show">Show me</span><span class="hide">Hide</span></span>
+        </summary>
+        <div class="explainer" id="ex-panel" role="tabpanel" aria-labelledby="ex-tab-1">
+          <div class="ex-stage" data-step="1">
+            <div class="ex-canvas" aria-hidden="true"></div>
+            <svg class="ex-svg" viewBox="0 0 400 280" aria-hidden="true">
+  <defs><linearGradient id="gx" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--a1)"/><stop offset=".55" style="stop-color:var(--a2)"/><stop offset="1" style="stop-color:var(--a3)"/></linearGradient></defs>
+  <g class="ex-g" data-step="1"><path class="ex-wire" d="M160 236C134 196 140 150 166 104L234 104C260 150 266 196 240 236Z"/><path class="ex-wire thin" d="M150 200h100M146 170h108M150 140h100M160 120h80"/>
+    <g class="ex-file"><path d="M282 40h34l16 16v50h-50z"/><path d="M316 40v16h16"/><text x="307" y="90" text-anchor="middle">STL</text></g></g>
+  <g class="ex-g" data-step="2"><g class="ex-slices"><ellipse style="--k:0" cx="200" cy="236.0" rx="40.0" ry="10.4"/><ellipse style="--k:1" cx="200" cy="221.0" rx="43.4" ry="11.3"/><ellipse style="--k:2" cx="200" cy="206.0" rx="46.5" ry="12.1"/><ellipse style="--k:3" cx="200" cy="191.0" rx="48.9" ry="12.7"/><ellipse style="--k:4" cx="200" cy="176.0" rx="50.6" ry="13.1"/><ellipse style="--k:5" cx="200" cy="161.0" rx="51.1" ry="13.3"/><ellipse style="--k:6" cx="200" cy="146.0" rx="50.6" ry="13.2"/><ellipse style="--k:7" cx="200" cy="131.0" rx="48.9" ry="12.7"/><ellipse style="--k:8" cx="200" cy="116.0" rx="46.2" ry="12.0"/><ellipse style="--k:9" cx="200" cy="101.0" rx="42.7" ry="11.1"/><ellipse style="--k:10" cx="200" cy="86.0" rx="38.5" ry="10.0"/><ellipse style="--k:11" cx="200" cy="71.0" rx="34.0" ry="8.8"/></g><path class="ex-knife" d="M110 160h180"/></g>
+  <g class="ex-g" data-step="3"><path class="ex-plate" d="M90 244l110 22 110-22-110-22z"/><g class="ex-layers" fill="url(#gx)"><ellipse style="--k:0" cx="200" cy="232.0" rx="40.0" ry="10.4"/><ellipse style="--k:1" cx="200" cy="221.0" rx="43.4" ry="11.3"/><ellipse style="--k:2" cx="200" cy="210.0" rx="46.5" ry="12.1"/><ellipse style="--k:3" cx="200" cy="199.0" rx="48.9" ry="12.7"/><ellipse style="--k:4" cx="200" cy="188.0" rx="50.6" ry="13.1"/><ellipse style="--k:5" cx="200" cy="177.0" rx="51.1" ry="13.3"/><ellipse style="--k:6" cx="200" cy="166.0" rx="50.6" ry="13.2"/><ellipse style="--k:7" cx="200" cy="155.0" rx="48.9" ry="12.7"/><ellipse style="--k:8" cx="200" cy="144.0" rx="46.2" ry="12.0"/><ellipse style="--k:9" cx="200" cy="133.0" rx="42.7" ry="11.1"/><ellipse style="--k:10" cx="200" cy="122.0" rx="38.5" ry="10.0"/><ellipse style="--k:11" cx="200" cy="111.0" rx="34.0" ry="8.8"/></g>
+    <g class="ex-nozzle"><rect x="186" y="60" width="28" height="22" rx="4"/><path d="M193 82h14l-7 11z"/></g></g>
+  <g class="ex-g" data-step="4"><path class="ex-plate" d="M90 244l110 22 110-22-110-22z"/><path d="M160 236C134 196 140 150 166 104L234 104C260 150 266 196 240 236Z" fill="url(#gx)"/>
+    <path class="ex-bands" d="M150 216h100M142 196h116M138 176h124M140 156h120M146 136h108M154 118h92"/>
+    <g class="ex-check"><circle cx="300" cy="80" r="24"/><path d="M289 80l8 8 15-16"/></g></g>
+</svg>
+          </div>
+          <div class="ex-side">
+            <ol class="ex-tabs" role="tablist" aria-label="Steps">
+            <li><button type="button" role="tab" id="ex-tab-1" aria-controls="ex-panel" aria-selected="true" tabindex="0" data-step="1"><b>1</b><span>Idea</span></button></li>
+            <li><button type="button" role="tab" id="ex-tab-2" aria-controls="ex-panel" aria-selected="false" tabindex="-1" data-step="2"><b>2</b><span>Slice</span></button></li>
+            <li><button type="button" role="tab" id="ex-tab-3" aria-controls="ex-panel" aria-selected="false" tabindex="-1" data-step="3"><b>3</b><span>Print</span></button></li>
+            <li><button type="button" role="tab" id="ex-tab-4" aria-controls="ex-panel" aria-selected="false" tabindex="-1" data-step="4"><b>4</b><span>Done</span></button></li>
+            </ol>
+          <div class="ex-copy" data-step="1"><h4>Your idea becomes a 3D file</h4><p>It starts as a 3D model on a computer, saved as a file like STL or 3MF. No file yet? We can design it with you.</p></div>
+          <div class="ex-copy" data-step="2" hidden><h4>Sliced into thin layers</h4><p>Software cuts the model into hundreds of thin layers, usually 0.1 to 0.3 mm each, and plans the path for every layer.</p></div>
+          <div class="ex-copy" data-step="3" hidden><h4>Printed layer by layer</h4><p>The printer melts plastic (PLA) and draws one layer at a time, each on top of the last, from the bottom up.</p></div>
+          <div class="ex-copy" data-step="4" hidden><h4>A finished part</h4><p>We check it and clean it up, send you photos, then pack it and ship it to you.</p></div>
+            <div class="ex-nav">
+              <button type="button" class="btn btn-ghost btn-sm" data-ex="prev" aria-label="Previous step">←</button>
+              <span class="ex-count" aria-hidden="true">1 / 4</span>
+              <button type="button" class="btn btn-primary btn-sm" data-ex="next">Next step <span class="arrow" aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold" id="gallery" data-reveal>
+        <summary>
+          <span class="fold-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg></span>
+          <span class="fold-title"><strong>Inspiration gallery</strong><small>12 ideas in 6 groups, from bike parts to gifts</small></span>
+          <span class="fold-thumbs" aria-hidden="true"><img src="assets/img/gallery/moto-phone-mount.svg" alt="" width="40" height="30" loading="lazy"><img src="assets/img/gallery/gift-keychain.svg" alt="" width="40" height="30" loading="lazy"><img src="assets/img/gallery/repair-knob.svg" alt="" width="40" height="30" loading="lazy"></span>
+          <span class="fold-toggle"><span class="show">Show ideas</span><span class="hide">Hide</span></span>
+        </summary>
+        <div class="gallery">
+          <div class="chips" role="group" aria-label="Filter ideas">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-filter="vehicle" aria-pressed="false">Motorcycle & car parts</button>
+          <button type="button" class="chip" data-filter="home" aria-pressed="false">Home & organization</button>
+          <button type="button" class="chip" data-filter="gifts" aria-pressed="false">Gifts & personalized</button>
+          <button type="button" class="chip" data-filter="figures" aria-pressed="false">Figures & cosplay props</button>
+          <button type="button" class="chip" data-filter="repair" aria-pressed="false">Replacement parts</button>
+          <button type="button" class="chip" data-filter="proto" aria-pressed="false">Prototypes</button>
+          </div>
+          <div class="idea-grid">
+          <article class="idea-card" data-cat="vehicle">
+            <div class="idea-media"><img src="assets/img/gallery/moto-phone-mount.svg" alt="Illustration: handlebar phone mount" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="idea-body">
+              <p class="idea-cat">Motorcycle & car parts</p>
+              <h4>Handlebar phone mount</h4>
+              <p>A mount shaped to your bike's handlebar and your phone.</p>
+              <a class="idea-quote" href="#quote" data-idea="Handlebar phone mount" data-idea-cat="Motorcycle & car parts">Get a quote for something like this <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+          <article class="idea-card" data-cat="vehicle">
+            <div class="idea-media"><img src="assets/img/gallery/car-gauge-pod.svg" alt="Illustration: gauge pods & dash trim" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="idea-body">
+              <p class="idea-cat">Motorcycle & car parts</p>
+              <h4>Gauge pods & dash trim</h4>
+              <p>Pods, bezels and trim pieces. For hot spots, ask us about a heat-resistant material.</p>
+              <a class="idea-quote" href="#quote" data-idea="Gauge pods & dash trim" data-idea-cat="Motorcycle & car parts">Get a quote for something like this <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+          <article class="idea-card" data-cat="home">
+            <div class="idea-media"><img src="assets/img/gallery/home-drawer-organizer.svg" alt="Illustration: drawer organizers" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="idea-body">
+              <p class="idea-cat">Home & organization</p>
+              <h4>Drawer organizers</h4>
+              <p>Trays sized to your exact drawer, with a spot for everything.</p>
+              <a class="idea-quote" href="#quote" data-idea="Drawer organizers" data-idea-cat="Home & organization">Get a quote for something like this <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+          <article class="idea-card" data-cat="home">
+            <div class="idea-media"><img src="assets/img/gallery/home-cable-clips.svg" alt="Illustration: cable clips & hooks" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="idea-body">
+              <p class="idea-cat">Home & organization</p>
+              <h4>Cable clips & hooks</h4>
+              <p>Desk clips, wall hooks and holders made to fit your space.</p>
+              <a class="idea-quote" href="#quote" data-idea="Cable clips & hooks" data-idea-cat="Home & organization">Get a quote for something like this <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+          <article class="idea-card" data-cat="gifts">
+            <div class="idea-media"><img src="assets/img/gallery/gift-keychain.svg" alt="Illustration: name keychains & tags" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="idea-body">
+              <p class="idea-cat">Gifts & personalized</p>
+              <h4>Name keychains & tags</h4>
+              <p>Keychains, tags and small signs with a name or message.</p>
+              <a class="idea-quote" href="#quote" data-idea="Name keychains & tags" data-idea-cat="Gifts & personalized">Get a quote for something like this <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+          <article class="idea-card" data-cat="gifts">
+            <div class="idea-media"><img src="assets/img/gallery/gift-lithophane.svg" alt="Illustration: photo lithophane lamp" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="idea-body">
+              <p class="idea-cat">Gifts & personalized</p>
+              <h4>Photo lithophane lamp</h4>
+              <p>A thin panel that shows your photo when light shines through it.</p>
+              <a class="idea-quote" href="#quote" data-idea="Photo lithophane lamp" data-idea-cat="Gifts & personalized">Get a quote for something like this <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+          <article class="idea-card" data-cat="figures">
+            <div class="idea-media"><img src="assets/img/gallery/figure-robot.svg" alt="Illustration: figures & miniatures" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="idea-body">
+              <p class="idea-cat">Figures & cosplay props</p>
+              <h4>Figures & miniatures</h4>
+              <p>Display figures and minis from your own designs.</p>
+              <a class="idea-quote" href="#quote" data-idea="Figures & miniatures" data-idea-cat="Figures & cosplay props">Get a quote for something like this <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+          <article class="idea-card" data-cat="figures">
+            <div class="idea-media"><img src="assets/img/gallery/cosplay-helmet.svg" alt="Illustration: cosplay helmets & props" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="idea-body">
+              <p class="idea-cat">Figures & cosplay props</p>
+              <h4>Cosplay helmets & props</h4>
+              <p>Helmets, armor and props from your own designs or files you have the rights to.</p>
+              <a class="idea-quote" href="#quote" data-idea="Cosplay helmets & props" data-idea-cat="Figures & cosplay props">Get a quote for something like this <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+          <article class="idea-card" data-cat="repair">
+            <div class="idea-media"><img src="assets/img/gallery/repair-knob.svg" alt="Illustration: knobs, clips & caps" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="idea-body">
+              <p class="idea-cat">Replacement parts</p>
+              <h4>Knobs, clips & caps</h4>
+              <p>Replace a lost knob, clip or cap instead of the whole appliance.</p>
+              <a class="idea-quote" href="#quote" data-idea="Knobs, clips & caps" data-idea-cat="Replacement parts">Get a quote for something like this <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+          <article class="idea-card" data-cat="repair">
+            <div class="idea-media"><img src="assets/img/gallery/repair-bracket.svg" alt="Illustration: brackets & broken parts" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="idea-body">
+              <p class="idea-cat">Replacement parts</p>
+              <h4>Brackets & broken parts</h4>
+              <p>Brackets, latches and mounts, measured and remade to fit.</p>
+              <a class="idea-quote" href="#quote" data-idea="Brackets & broken parts" data-idea-cat="Replacement parts">Get a quote for something like this <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+          <article class="idea-card" data-cat="proto">
+            <div class="idea-media"><img src="assets/img/gallery/proto-enclosure.svg" alt="Illustration: electronics enclosures" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="idea-body">
+              <p class="idea-cat">Prototypes</p>
+              <h4>Electronics enclosures</h4>
+              <p>Cases for boards, sensors and DIY projects, with exact cut-outs.</p>
+              <a class="idea-quote" href="#quote" data-idea="Electronics enclosures" data-idea-cat="Prototypes">Get a quote for something like this <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+          <article class="idea-card" data-cat="proto">
+            <div class="idea-media"><img src="assets/img/gallery/proto-gears.svg" alt="Illustration: product prototypes" width="400" height="300" loading="lazy" decoding="async"></div>
+            <div class="idea-body">
+              <p class="idea-cat">Prototypes</p>
+              <h4>Product prototypes</h4>
+              <p>Test a shape, fit or mechanism before you make it for real.</p>
+              <a class="idea-quote" href="#quote" data-idea="Product prototypes" data-idea-cat="Prototypes">Get a quote for something like this <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+          </div>
+          <p class="fine idea-note">Example ideas to spark yours. The pictures are illustrations for now; photos of our own prints are coming.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
   <!-- How it works -->
   <section id="how" class="section" aria-labelledby="how-title">
     <div class="wrap">
       <div class="section-head" data-reveal>
-        <p class="eyebrow"><span class="num">03</span> How it works</p>
+        <p class="eyebrow"><span class="num">04</span> How it works</p>
         <h2 id="how-title">A clear path from file to <span class="grad-text">front door.</span></h2>
         <p>Review the plan before we print. See the finished piece before we ship.</p>
       </div>
@@ -358,7 +543,7 @@
   <section id="quote" class="section" aria-labelledby="quote-title">
     <div class="wrap quote-wrap">
       <div class="quote-side" data-reveal>
-        <p class="eyebrow"><span class="num">04</span> Get a quote</p>
+        <p class="eyebrow"><span class="num">05</span> Get a quote</p>
         <h2 id="quote-title">What are you <span class="grad-text">working on?</span></h2>
         <p>Fill this in and press <strong>Create email</strong>. Your email app opens with everything written for you.</p>
         <ol>
@@ -436,7 +621,7 @@
   <section id="faq" class="section section-alt" aria-labelledby="faq-title">
     <div class="wrap faq-grid">
       <div class="section-head" data-reveal>
-        <p class="eyebrow"><span class="num">05</span> FAQ</p>
+        <p class="eyebrow"><span class="num">06</span> FAQ</p>
         <h2 id="faq-title"><span class="grad-text">Good</span> questions.</h2>
         <p>Still unsure? <a href="#contact">Message us</a>. We're happy to help.</p>
       </div>
@@ -494,7 +679,7 @@
     <div class="wrap">
       <div class="contact-card" data-reveal>
         <div>
-          <p class="eyebrow"><span class="num" style="color:inherit">06</span> Contact</p>
+          <p class="eyebrow"><span class="num" style="color:inherit">07</span> Contact</p>
           <h2 id="contact-title">Let's make something.</h2>
           <p>Questions, ideas or a file you want printed? Email us or message us on social media.</p>
           <a class="email" href="mailto:genesis@goldengoalglobal.us">genesis@goldengoalglobal.us</a>
