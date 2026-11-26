@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview · F.W.D. — Custom 3D printing in Pampanga</title>
+<meta name="description" content="F.W.D. (Functional Works and Design): custom 3D printing and design help, based in Pampanga, Philippines and delivered to your door. Check your STL file in 3D right in your browser.">
+<meta name="theme-color" content="#F6F4F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222120" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="F.W.D. — Your idea, made real.">
+<meta property="og:description" content="Custom 3D printing and design help, based in Pampanga and delivered to your door.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fw-3d.github.io/preview/">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=11">
+<script>/* Mark dark mode before first paint, so the 3D logo and glows start in the right colours. */(function(){document.documentElement.classList.toggle("is-dark",window.matchMedia("(prefers-color-scheme: dark)").matches);})();</script>
+<script>
+  // Pick how much 3D this device gets, before the page is drawn:
+  // full = desktop, lite = phones / low power, off = no WebGL, reduced motion or data saver (flat logo instead).
+  (function () {
+    var d = document.documentElement, mm = function (q) { return window.matchMedia(q).matches; };
+    var reduce = mm('(prefers-reduced-motion: reduce)');
+    if (!reduce) d.classList.add('anim');
+    var gl = false;
+    try { var c = document.createElement('canvas'); gl = !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) {}
+    var saver = navigator.connection && navigator.connection.saveData;
+    var mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
+    var fx = (!gl || reduce || saver || mem <= 2) ? 'off' : (mm('(max-width: 760px)') || mm('(pointer: coarse)') || cores <= 4 || mem <= 4) ? 'lite' : 'full';
+    d.classList.add('fx-' + fx); d.dataset.fx = fx;
+  })();
+</script>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script src="assets/js/site.js?v=11" defer></script>
+<!-- Classic scripts (not modules), so the page also works when index.html is opened straight from the folder.
+     Three.js itself is pulled in with import() from the CDN only when needed. -->
+<script src="assets/js/logo-data.js?v=11" defer></script>
+<script src="assets/js/hero3d.js?v=11" defer></script>
+<script src="assets/js/stl-core.js?v=11" defer></script>
+<script src="assets/js/stl-viewer.js?v=11" defer></script>
+<script src="assets/js/services3d.js?v=11" defer></script>
+</head>
+<body>
+<div class="preview-banner" role="note" style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:300;padding:.45rem .95rem;border-radius:999px;background:var(--grad,#FF3D6E);color:#222120;font:700 .78rem/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.03em;white-space:nowrap;box-shadow:0 8px 24px -8px rgba(0,0,0,.55);pointer-events:none">Preview — work in progress</div>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <svg class="brand-mark" viewBox="0 0 716 263" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 18.5L203.5 18.5L203.5 75L61 75L61 114L177.5 114L177.5 169L61 169L61 250.5L0 250.5ZM182.5 168.5L225 126L304.25 205.25L334.5 175L287 127.5L323 91.5L370.5 139L401 108.5L333.25 40.75L373.75 0.25L456.5 83L456.5 130L324 262.5L276.5 262.5ZM464 18.5L598 18.5L714 134.5L598 250.5L464 250.5ZM522 77L563.5 77L623 134.5L563.5 192L522 192Z"/></svg>
+      <span class="visually-hidden">F.W.D. home</span>
+      <span class="brand-text" aria-hidden="true">Functional Works<br>and Design</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#viewer">Check your file</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a class="nav-cta" href="#quote">Get a quote</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero: 3D logo (hero3d.js) with the flat logo underneath as a fallback -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-sticky">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-visual">
+        <svg class="hero-fallback" viewBox="0 0 716 263" role="img" aria-label="F.W.D. logo: Functional Works Design"><path fill="currentColor" fill-rule="evenodd" d="M0 18.5L203.5 18.5L203.5 75L61 75L61 114L177.5 114L177.5 169L61 169L61 250.5L0 250.5ZM182.5 168.5L225 126L304.25 205.25L334.5 175L287 127.5L323 91.5L370.5 139L401 108.5L333.25 40.75L373.75 0.25L456.5 83L456.5 130L324 262.5L276.5 262.5ZM464 18.5L598 18.5L714 134.5L598 250.5L464 250.5ZM522 77L563.5 77L623 134.5L563.5 192L522 192Z"/><g class="ink" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><text x="31" y="56" font-size="29" font-weight="600" textLength="148" lengthAdjust="spacingAndGlyphs">Functional</text><text x="488" y="55" font-size="30" font-weight="600" textLength="94" lengthAdjust="spacingAndGlyphs">Design</text><text transform="translate(375 172) rotate(-45)" text-anchor="middle" dominant-baseline="central" font-size="29" font-weight="600" textLength="104" lengthAdjust="spacingAndGlyphs">Works</text></g></svg>
+      </div>
+      <div class="hero-copy wrap">
+        <div class="hero-copy-inner">
+          <div>
+            <p class="eyebrow">3D printing · Pampanga, Philippines</p>
+            <h1 id="hero-title"><span class="line"><span style="--i:0">Your idea,</span></span><span class="line"><span style="--i:1" class="grad-text">made real.</span></span></h1>
+          </div>
+          <div class="hero-side">
+            <p>Custom 3D printing and design help, based in Pampanga and delivered to your door. You don't need to own a printer. Just a project.</p>
+            <div class="btn-row">
+              <a class="btn btn-primary" href="#quote">Get a quote <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="btn btn-ghost" href="#viewer">Check your file</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-caption" aria-hidden="true">
+        <p>Built layer by layer.</p>
+        <small>Every print is made from thin layers, stacked one on top of the other.</small>
+      </div>
+      <div class="scroll-cue" aria-hidden="true">Scroll</div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>keep moving FWD <svg class="marquee-mark" viewBox="0 0 716 263" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 18.5L203.5 18.5L203.5 75L61 75L61 114L177.5 114L177.5 169L61 169L61 250.5L0 250.5ZM182.5 168.5L225 126L304.25 205.25L334.5 175L287 127.5L323 91.5L370.5 139L401 108.5L333.25 40.75L373.75 0.25L456.5 83L456.5 130L324 262.5L276.5 262.5ZM464 18.5L598 18.5L714 134.5L598 250.5L464 250.5ZM522 77L563.5 77L623 134.5L563.5 192L522 192Z"/></svg></span><span class="outline">keep moving FWD</span><span><svg class="marquee-mark" viewBox="0 0 716 263" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 18.5L203.5 18.5L203.5 75L61 75L61 114L177.5 114L177.5 169L61 169L61 250.5L0 250.5ZM182.5 168.5L225 126L304.25 205.25L334.5 175L287 127.5L323 91.5L370.5 139L401 108.5L333.25 40.75L373.75 0.25L456.5 83L456.5 130L324 262.5L276.5 262.5ZM464 18.5L598 18.5L714 134.5L598 250.5L464 250.5ZM522 77L563.5 77L623 134.5L563.5 192L522 192Z"/></svg> keep moving FWD</span><span class="outline">keep moving FWD</span><span><svg class="marquee-mark" viewBox="0 0 716 263" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M0 18.5L203.5 18.5L203.5 75L61 75L61 114L177.5 114L177.5 169L61 169L61 250.5L0 250.5ZM182.5 168.5L225 126L304.25 205.25L334.5 175L287 127.5L323 91.5L370.5 139L401 108.5L333.25 40.75L373.75 0.25L456.5 83L456.5 130L324 262.5L276.5 262.5ZM464 18.5L598 18.5L714 134.5L598 250.5L464 250.5ZM522 77L563.5 77L623 134.5L563.5 192L522 192Z"/></svg> keep moving FWD</span><span class="outline">keep moving FWD</span>
+    </div>
+  </div>
+
+  <!-- Services: three full-screen scenes.
+       Desktop: the stage pins while you scroll and services3d.js draws a 3D scene for each one.
+       Phones / low power / reduced motion / no 3D: the scenes stack, each with an animated SVG illustration. -->
+  <section id="services" class="services" aria-labelledby="services-title">
+    <div class="wrap section-head services-head" data-reveal>
+      <p class="eyebrow"><span class="num">01</span> Services</p>
+      <h2 id="services-title">Where do you want to <span class="grad-text">start?</span></h2>
+      <p>Whether you already have a file or you're starting with a sketch, there's a way forward.</p>
+    </div>
+
+    <div class="scenes" id="scenes">
+      <div class="scenes-stage">
+        <div class="scenes-canvas" aria-hidden="true"></div>
+
+        <article class="scene" data-scene="0" aria-labelledby="scene-1-title">
+          <div class="scene-copy">
+            <span class="scene-num" aria-hidden="true">01</span>
+            <h3 class="scene-title" id="scene-1-title">Print my file</h3>
+            <p class="scene-line">Send us your 3D file. We check it, prepare it and print it, layer by layer.</p>
+            <p class="scene-meta">STL · 3MF · OBJ · STEP</p>
+            <a class="btn btn-primary" href="#viewer">Check your file <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+          <div class="scene-art" aria-hidden="true">
+            <svg viewBox="0 0 480 360" class="art-print">
+              <defs>
+                <linearGradient id="gp" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--a1)"/><stop offset=".55" style="stop-color:var(--a2)"/><stop offset="1" style="stop-color:var(--a3)"/></linearGradient>
+              </defs>
+              <path class="art-plate" d="M70 292 240 336 410 292 240 248Z"/>
+              <path class="art-grid" d="M112 281 282 237M155 270 325 226M197 259 367 215M155 303 325 259M112 292 240 325M198 314 368 270M155 248 283 281M197 237 325 270M283 259 368 281"/>
+              <g class="art-layers" fill="url(#gp)">
+                <ellipse style="--k:0" cx="240" cy="286" rx="70" ry="17"/><ellipse style="--k:1" cx="240" cy="276" rx="74" ry="18"/><ellipse style="--k:2" cx="240" cy="266" rx="76" ry="18"/>
+                <ellipse style="--k:3" cx="240" cy="256" rx="76" ry="18"/><ellipse style="--k:4" cx="240" cy="246" rx="73" ry="18"/><ellipse style="--k:5" cx="240" cy="236" rx="68" ry="17"/>
+                <ellipse style="--k:6" cx="240" cy="226" rx="62" ry="15"/><ellipse style="--k:7" cx="240" cy="216" rx="57" ry="14"/><ellipse style="--k:8" cx="240" cy="206" rx="53" ry="13"/>
+                <ellipse style="--k:9" cx="240" cy="196" rx="51" ry="13"/><ellipse style="--k:10" cx="240" cy="186" rx="52" ry="13"/><ellipse style="--k:11" cx="240" cy="176" rx="55" ry="14"/>
+                <ellipse style="--k:12" cx="240" cy="166" rx="59" ry="15"/><ellipse style="--k:13" cx="240" cy="156" rx="62" ry="15"/>
+              </g>
+              <g class="art-file">
+                <path class="art-file-body" d="M212 30h44l20 20v66h-64z"/><path class="art-file-fold" d="M256 30v20h20"/>
+                <text x="244" y="96" text-anchor="middle">STL</text>
+              </g>
+              <g class="art-nozzle"><rect x="226" y="108" width="28" height="22" rx="4"/><path d="M233 130h14l-7 11z"/></g>
+            </svg>
+          </div>
+        </article>
+
+        <article class="scene" data-scene="1" aria-labelledby="scene-2-title">
+          <div class="scene-copy">
+            <span class="scene-num" aria-hidden="true">02</span>
+            <h3 class="scene-title" id="scene-2-title">Help me create</h3>
+            <p class="scene-line">A photo, a sketch or just an idea: we turn it into a finished 3D model.</p>
+            <p class="scene-meta">Design from pictures · model edits · scanning</p>
+            <a class="btn btn-primary" href="#quote" data-service="create">Start a design <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+          <div class="scene-art" aria-hidden="true">
+            <svg viewBox="0 0 480 360" class="art-create">
+              <defs>
+                <linearGradient id="gc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--a1)"/><stop offset=".55" style="stop-color:var(--a2)"/><stop offset="1" style="stop-color:var(--a3)"/></linearGradient>
+              </defs>
+              <g class="art-paper"><path d="M60 40v280M120 40v280M180 40v280M240 40v280M300 40v280M360 40v280M420 40v280M40 80h400M40 140h400M40 200h400M40 260h400"/></g>
+              <g class="art-solid">
+                <path class="art-depth" d="M134 254h260v18H134zM174 254h22l118-166-20-12zM354 254h18v-32h-18z"/>
+                <path fill="url(#gc)" d="M110 270h260v18H110zM150 270h22l118-166-20-12zM330 270h18v-32h-18z"/>
+              </g>
+              <g class="art-sketch">
+                <path pathLength="1" d="M106 271l266-2 1 20-264 1zM148 272l122-178 22 12-120 167"/>
+                <path pathLength="1" d="M113 268l255 3-2 16-258-2zM154 268l114-171M285 110l-116 165M328 270l3-34 17 2-1 33"/>
+              </g>
+            </svg>
+          </div>
+        </article>
+
+        <article class="scene" data-scene="2" aria-labelledby="scene-3-title">
+          <div class="scene-copy">
+            <span class="scene-num" aria-hidden="true">03</span>
+            <h3 class="scene-title" id="scene-3-title">Rent printer time <span class="badge">Coming soon</span></h3>
+            <p class="scene-line">Know your way around a printer? Book time on our Bambu Lab H2C and run your own jobs.</p>
+            <div class="booking" aria-hidden="true">
+              <p class="booking-clock"><span class="t-h">00</span>:<span class="t-m">00</span> <small>h booked</small></p>
+              <ol class="booking-days"><li>Mon</li><li>Tue</li><li>Wed</li><li>Thu</li><li>Fri</li><li>Sat</li><li>Sun</li></ol>
+            </div>
+            <a class="btn btn-primary" href="#quote" data-service="rent">Book time <span class="arrow" aria-hidden="true">→</span></a>
+            <p class="scene-meta">Planned pilot. Booking joins the waitlist and we confirm availability with you.</p>
+          </div>
+          <div class="scene-art" aria-hidden="true">
+            <svg viewBox="0 0 480 360" class="art-rent">
+              <defs>
+                <linearGradient id="gr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--a1)"/><stop offset=".55" style="stop-color:var(--a2)"/><stop offset="1" style="stop-color:var(--a3)"/></linearGradient>
+              </defs>
+              <g class="art-clock">
+                <circle cx="372" cy="96" r="56"/>
+                <g class="art-ticks"><path style="--k:0" d="M372 46v10"/><path style="--k:1" d="M397 53l-5 8.7"/><path style="--k:2" d="M415.3 71l-8.7 5"/><path style="--k:3" d="M422 96h-10"/><path style="--k:4" d="M415.3 121l-8.7-5"/><path style="--k:5" d="M397 139.3l-5-8.7"/><path style="--k:6" d="M372 146v-10"/><path style="--k:7" d="M347 139.3l5-8.7"/><path style="--k:8" d="M328.7 121l8.7-5"/><path style="--k:9" d="M322 96h10"/><path style="--k:10" d="M328.7 71l8.7 5"/><path style="--k:11" d="M347 53l5 8.7"/></g>
+                <path class="art-hand" d="M372 96V60"/><circle cx="372" cy="96" r="4" class="art-hub"/>
+              </g>
+              <rect class="art-printer" x="92" y="70" width="210" height="244" rx="14"/>
+              <rect class="art-window" x="114" y="96" width="166" height="170" rx="8"/>
+              <path class="art-rail" d="M120 128h154"/>
+              <g class="art-head"><rect x="184" y="118" width="26" height="22" rx="4"/><path d="M191 140h12l-6 9z"/></g>
+              <rect class="art-bed" x="128" y="238" width="138" height="8" rx="3"/>
+              <rect class="art-print" x="178" y="206" width="38" height="32" rx="4" fill="url(#gr)"/>
+              <rect class="art-strip" x="118" y="284" width="158" height="8" rx="4" fill="url(#gr)"/>
+            </svg>
+          </div>
+        </article>
+
+        <nav class="scene-dots" aria-label="Services">
+          <button type="button" data-go="0" aria-label="1: Print my file"><span></span></button>
+          <button type="button" data-go="1" aria-label="2: Help me create"><span></span></button>
+          <button type="button" data-go="2" aria-label="3: Rent printer time"><span></span></button>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- STL viewer (stl-viewer.js) -->
+  <section id="viewer" class="section section-alt" aria-labelledby="viewer-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow"><span class="num">02</span> Check your file</p>
+        <h2 id="viewer-title">See your model in <span class="grad-text">3D</span> before you send it.</h2>
+        <p>Drop an STL file to spin it around, check its size and volume, and see if it fits our build plate. Your file stays on your device. Nothing is uploaded.</p>
+      </div>
+      <div class="viewer" data-reveal>
+        <div class="viewer-stage" id="viewer-stage">
+          <div class="viewer-canvas" id="viewer-canvas"></div>
+          <div class="viewer-drop">
+            <svg class="drop-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><g class="bob"><path d="M32 8 50 18v20L32 48 14 38V18z"/><path d="M14 18l18 10 18-10M32 28v20"/></g><path d="M10 56h44" stroke-linecap="round"/></svg>
+            <h3>Drop your STL file here</h3>
+            <p>or</p>
+            <!-- A real label for the file input: the browser opens the picker itself, no script needed. -->
+            <label class="btn btn-primary file-button" for="viewer-file" id="viewer-browse">Choose a file</label>
+            <p class="fine">STL files only · your file stays on this device</p>
+          </div>
+          <div class="viewer-tools">
+            <button class="tool" type="button" id="v-reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Reset view</button>
+            <button class="tool" type="button" id="v-volume" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 8v8l-9 5-9-5V8z"/></svg>Build volume</button>
+            <button class="tool" type="button" id="v-fullscreen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>
+          </div>
+          <p class="viewer-hint">Drag to rotate · scroll or pinch to zoom · right-drag or two fingers to move</p>
+          <div class="viewer-loading" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><span id="viewer-loading-text">Reading your file…</span></div>
+          <!-- Visually hidden (not display:none) so it stays clickable through its labels and reachable by keyboard.
+               No "accept" filter here: phone pickers can grey out .stl files with it. Desktop gets it from stl-viewer.js. -->
+          <input type="file" id="viewer-file" class="file-input" aria-label="Choose an STL file">
+        </div>
+
+        <div class="card viewer-panel">
+          <div id="v-empty" class="empty">
+            <h3>Your file, measured</h3>
+            <p>Choose a file to see:</p>
+            <ul>
+              <li>Width, depth and height in mm and inches</li>
+              <li>The model's volume</li>
+              <li>Whether it fits our Bambu Lab H2C (305 × 320 × 325 mm)</li>
+            </ul>
+            <p class="privacy-pill" style="margin-top:1.5rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Read on your device only. Never uploaded.</p>
+          </div>
+          <div id="v-info" hidden>
+            <div>
+              <p class="file-name" id="v-name"></p>
+              <p class="file-meta" id="v-meta"></p>
+            </div>
+            <div class="units-row" style="margin-top:1rem">
+              <span class="label" id="units-label">File units</span>
+              <div class="seg" role="radiogroup" aria-labelledby="units-label">
+                <label><input type="radio" name="v-unit" value="mm" checked><span>mm</span></label>
+                <label><input type="radio" name="v-unit" value="cm"><span>cm</span></label>
+                <label><input type="radio" name="v-unit" value="in"><span>inches</span></label>
+              </div>
+            </div>
+            <p class="note" id="v-unit-hint" hidden style="margin-top:.6rem"></p>
+            <table class="dims" style="margin-top:1rem">
+              <caption class="visually-hidden">Model size</caption>
+              <tr><th scope="row"><span class="axis axis-x" aria-hidden="true">X</span>Width</th><td><span id="v-x"></span><small id="v-xi"></small></td></tr>
+              <tr><th scope="row"><span class="axis axis-y" aria-hidden="true">Y</span>Depth</th><td><span id="v-y"></span><small id="v-yi"></small></td></tr>
+              <tr><th scope="row"><span class="axis axis-z" aria-hidden="true">Z</span>Height</th><td><span id="v-z"></span><small id="v-zi"></small></td></tr>
+              <tr><th scope="row">Volume</th><td><span id="v-vol"></span><small id="v-voli"></small></td></tr>
+            </table>
+            <p class="note" id="v-closed" hidden style="margin-top:.6rem"></p>
+            <div id="v-fit" class="fit" role="status" style="margin-top:1rem"></div>
+            <p class="note" style="margin-top:.6rem">Supports, brims and nozzle setup can reduce the usable space. We confirm the fit with your quote.</p>
+            <div class="btn-row" style="margin-top:1rem">
+              <button class="btn btn-primary btn-sm" type="button" id="v-quote">Use in my quote <span class="arrow" aria-hidden="true">→</span></button>
+              <label class="btn btn-ghost btn-sm file-button" for="viewer-file" id="v-another">Open another file</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="viewer-error" id="viewer-error" role="alert" hidden></div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" class="section" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow"><span class="num">03</span> How it works</p>
+        <h2 id="how-title">A clear path from file to <span class="grad-text">front door.</span></h2>
+        <p>Review the plan before we print. See the finished piece before we ship.</p>
+      </div>
+      <div class="steps-progress" aria-hidden="true"><span></span></div>
+      <ol class="steps">
+        <li data-reveal style="--i:0"><h3>Submit</h3><p>Share a file or talk us through your idea.</p></li>
+        <li data-reveal style="--i:1"><h3>Get a quote</h3><p>We discuss the work, details, and price.</p></li>
+        <li data-reveal style="--i:2"><h3>Approve</h3><p>Confirm the plan before production begins.</p></li>
+        <li data-reveal style="--i:0"><h3>Print</h3><p>Your project takes shape, layer by layer.</p></li>
+        <li data-reveal style="--i:1"><h3>Preview</h3><p>Review photos of the actual finished piece.</p></li>
+        <li data-reveal style="--i:2"><h3>Ship</h3><p>We pack it and arrange delivery with you.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Quote -->
+  <section id="quote" class="section" aria-labelledby="quote-title">
+    <div class="wrap quote-wrap">
+      <div class="quote-side" data-reveal>
+        <p class="eyebrow"><span class="num">04</span> Get a quote</p>
+        <h2 id="quote-title">What are you <span class="grad-text">working on?</span></h2>
+        <p>Fill this in and press <strong>Create email</strong>. Your email app opens with everything written for you.</p>
+        <ol>
+          <li>Fill in the form.</li>
+          <li>Your email app opens with the details.</li>
+          <li>Attach your 3D file or reference photos, then send.</li>
+          <li>We reply with questions or a quote.</li>
+        </ol>
+        <p class="fine">Nothing is sent from this page. No payment is taken until you approve your quote.</p>
+      </div>
+
+      <form class="card quote-form" id="quote-form" novalidate data-reveal>
+        <p class="prefill-note" id="q-prefill" hidden></p>
+        <fieldset class="choice-group">
+          <legend>What do you need?</legend>
+          <label class="choice"><input type="radio" name="service" value="Print my file" checked><span>Print my file<small>I have a 3D file</small></span></label>
+          <label class="choice"><input type="radio" name="service" value="Help me create"><span>Help me create<small>I have an idea</small></span></label>
+          <label class="choice"><input type="radio" name="service" value="Rent printer time (waitlist)"><span>Rent printer time<small>Join the waitlist</small></span></label>
+        </fieldset>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="q-name">Your name</label>
+            <input id="q-name" name="name" autocomplete="name" maxlength="120" required aria-describedby="q-name-err">
+            <p class="error-text" id="q-name-err" hidden>Please add your name.</p>
+          </div>
+          <div class="field">
+            <label for="q-contact">Phone or email</label>
+            <input id="q-contact" name="contact" autocomplete="email" maxlength="150" required placeholder="So we can reach you" aria-describedby="q-contact-err">
+            <p class="error-text" id="q-contact-err" hidden>Please add a phone number or email.</p>
+          </div>
+          <div class="field">
+            <label for="q-qty">How many copies?</label>
+            <input id="q-qty" name="quantity" type="number" min="1" step="1" value="1" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="q-color">Color <span class="opt">optional</span></label>
+            <select id="q-color" name="color">
+              <option>Not sure, please advise</option>
+              <option>Black</option>
+              <option>White</option>
+              <option>Another color (see notes)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="q-size">Size or dimensions <span class="opt">optional</span></label>
+            <input id="q-size" name="size" maxlength="200" placeholder="Use the file's size, or tell us in millimeters">
+          </div>
+          <div class="field full">
+            <label for="q-area">Delivery area <span class="opt">optional</span></label>
+            <input id="q-area" name="area" maxlength="150" placeholder="City / municipality and province" autocomplete="address-level2">
+            <p class="hint">Just the area for now, so we can estimate delivery. We'll ask for the full address after you approve.</p>
+          </div>
+          <div class="field full">
+            <label for="q-notes">Tell us about your project</label>
+            <textarea id="q-notes" name="notes" maxlength="2000" placeholder="What is it for? Any details, deadlines or questions?"></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" type="submit">Create email <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+
+        <div class="notice" id="quote-result" hidden tabindex="-1">
+          <p><strong>Your email app should open now.</strong> Remember to attach your file or photos before sending.</p>
+          <p>Didn't open? Copy the text below and email it to <a href="mailto:genesis@goldengoalglobal.us">genesis@goldengoalglobal.us</a>, or send it to us on Facebook or Instagram.</p>
+          <pre id="quote-text"></pre>
+          <button class="btn btn-ghost btn-sm" type="button" id="copy-quote">Copy text</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section section-alt" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow"><span class="num">05</span> FAQ</p>
+        <h2 id="faq-title"><span class="grad-text">Good</span> questions.</h2>
+        <p>Still unsure? <a href="#contact">Message us</a>. We're happy to help.</p>
+      </div>
+      <div class="faq" data-reveal>
+        <details>
+          <summary>What files can I send?</summary>
+          <div><p>STL, 3MF, OBJ and STEP / STP files. You can <a href="#viewer">check an STL file in 3D</a> on this page first. If you only have a photo, a sketch or the object itself, choose <a href="#quote" data-service="create">Help me create</a> instead.</p></div>
+        </details>
+        <details>
+          <summary>I don't have a 3D file. Where can I find one?</summary>
+          <div>
+            <p>Browse free, ready-made models on these sites, download the file you like, and send it to us with your quote request.</p>
+            <div class="inspo">
+              <a href="https://makerworld.com/en" target="_blank" rel="noopener noreferrer"><img src="assets/img/inspiration/makerworld.ico" alt="" width="26" height="26" loading="lazy"><span>MakerWorld<small>Opens in new tab</small></span></a>
+              <a href="https://www.printables.com/" target="_blank" rel="noopener noreferrer"><img src="assets/img/inspiration/printables.ico" alt="" width="26" height="26" loading="lazy"><span>Printables<small>Opens in new tab</small></span></a>
+              <a href="https://www.thingiverse.com/" target="_blank" rel="noopener noreferrer"><img src="assets/img/inspiration/thingiverse.png" alt="" width="26" height="26" loading="lazy"><span>Thingiverse<small>Opens in new tab</small></span></a>
+              <a href="https://cults3d.com/en" target="_blank" rel="noopener noreferrer"><img src="assets/img/inspiration/cults.ico" alt="" width="26" height="26" loading="lazy"><span>Cults<small>Opens in new tab</small></span></a>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary>What material and colors do you print in?</summary>
+          <div><p>We print in PLA, a sturdy everyday plastic. Black and white are our standard colors. Need a different color? Tell us in your request and we'll let you know what's possible.</p></div>
+        </details>
+        <details>
+          <summary>How big can you print?</summary>
+          <div><p>Our Bambu Lab H2C prints up to about 305 × 320 × 325 mm (width × depth × height) in one piece. Supports and nozzle setup can reduce that a little. For anything larger, ask us and we'll look at options.</p></div>
+        </details>
+        <details>
+          <summary>How much will it cost?</summary>
+          <div><p>Every project is quoted on its own: the price depends on the size of the part, the number of copies, the color and any design help. Shipping is added to your quote. You always see and approve the price before we print.</p></div>
+        </details>
+        <details>
+          <summary>How long does it take?</summary>
+          <div><p>It depends on the size of the part, the number of copies and what's already in the queue. We'll give you a timeframe together with your quote.</p></div>
+        </details>
+        <details>
+          <summary>How do I pay?</summary>
+          <div><p>GCash, other e-wallets, or Visa. Payment details are confirmed with your quote. Nothing is charged until you approve it.</p></div>
+        </details>
+        <details>
+          <summary>Do you deliver?</summary>
+          <div><p>Yes. We're based in Pampanga. Once your print is done we send you photos, then pack it and arrange delivery with you.</p></div>
+        </details>
+        <details>
+          <summary>When can I rent printer time?</summary>
+          <div><p>Printer rental is a planned pilot and isn't open for booking yet. <a href="#quote" data-service="rent">Join the waitlist</a> and we'll contact you when it's ready.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="section" aria-labelledby="contact-title">
+    <div class="wrap">
+      <div class="contact-card" data-reveal>
+        <div>
+          <p class="eyebrow"><span class="num" style="color:inherit">06</span> Contact</p>
+          <h2 id="contact-title">Let's make something.</h2>
+          <p>Questions, ideas or a file you want printed? Email us or message us on social media.</p>
+          <a class="email" href="mailto:genesis@goldengoalglobal.us">genesis@goldengoalglobal.us</a>
+        </div>
+        <ul class="socials" aria-label="F.W.D. on social media">
+          <li><a href="https://www.facebook.com/profile.php?id=61596058343058" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21z"/></svg>
+            Facebook <small>F.W.D.</small></a></li>
+          <li><a href="https://www.instagram.com/f.w.3d/" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+            Instagram <small>@f.w.3d</small></a></li>
+          <li><a href="https://www.threads.com/@f.w.3d" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M16.5 11.5c-.3-2.4-1.9-3.6-4.2-3.6-2.1 0-3.5 1.2-3.7 2.8"/><path d="M16.6 11.6c-3.4-1-6.9-.2-6.9 2.1 0 1.4 1.3 2.2 2.8 2.1 2.6-.2 3.6-2.2 3.6-5.3"/><path d="M19.5 15.5c-1 3.3-3.7 5-7.4 5C7 20.5 4 17.3 4 12s3-8.5 8.1-8.5c3.8 0 6.4 1.8 7.4 5.2"/></svg>
+            Threads <small>@f.w.3d</small></a></li>
+          <li><a href="https://www.tiktok.com/@keepmvingfwd" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.3 4.3 5 4.6"/></svg>
+            TikTok <small>F.W.D.</small></a></li>
+        </ul>
+      </div>
+
+      <aside class="tools-note" aria-labelledby="tools-title">
+        <h2 id="tools-title">About our tools: Genesis Orbs</h2>
+        <p>Genesis Orbs is a private tool used by F.W.D. to manage its own Facebook Page, Instagram, Threads and TikTok accounts: reading comments, messages and statistics, and publishing posts the owner has approved. It is not available to the public.</p>
+        <p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a> · <a href="data-deletion.html">Data deletion</a></p>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <svg class="footer-logo" viewBox="0 0 716 380" role="img" aria-label="F.W.D. Functional Works and Design. keep moving FWD"><path fill="currentColor" fill-rule="evenodd" d="M0 18.5L203.5 18.5L203.5 75L61 75L61 114L177.5 114L177.5 169L61 169L61 250.5L0 250.5ZM182.5 168.5L225 126L304.25 205.25L334.5 175L287 127.5L323 91.5L370.5 139L401 108.5L333.25 40.75L373.75 0.25L456.5 83L456.5 130L324 262.5L276.5 262.5ZM464 18.5L598 18.5L714 134.5L598 250.5L464 250.5ZM522 77L563.5 77L623 134.5L563.5 192L522 192Z"/><g class="ink" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><text x="31" y="56" font-size="29" font-weight="600" textLength="148" lengthAdjust="spacingAndGlyphs">Functional</text><text x="488" y="55" font-size="30" font-weight="600" textLength="94" lengthAdjust="spacingAndGlyphs">Design</text><text transform="translate(375 172) rotate(-45)" text-anchor="middle" dominant-baseline="central" font-size="29" font-weight="600" textLength="104" lengthAdjust="spacingAndGlyphs">Works</text></g><g fill="currentColor" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><text x="15" y="360" font-size="70" font-weight="500" textLength="649" lengthAdjust="spacingAndGlyphs">keep moving FWD</text></g></svg>
+        <p>Custom 3D printing and design help.<br>Pampanga, Philippines.</p>
+      </div>
+      <nav aria-label="Site">
+        <h2>Site</h2>
+        <ul>
+          <li><a href="index.html#services">Services</a></li>
+          <li><a href="index.html#viewer">Check your file</a></li>
+          <li><a href="index.html#quote">Get a quote</a></li>
+          <li><a href="index.html#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Legal">
+        <h2>Legal</h2>
+        <ul>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Service</a></li>
+          <li><a href="data-deletion.html">Data deletion</a></li>
+          <li><a href="mailto:genesis@goldengoalglobal.us">genesis@goldengoalglobal.us</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; F.W.D.</span>
+      <span>Facebook F.W.D. · Instagram &amp; Threads @f.w.3d · TikTok F.W.D.</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
