@@ -313,6 +313,9 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .steps-progress { height: 2px; background: var(--line); margin-bottom: 2rem; overflow: hidden; }
 .steps-progress span { display: block; height: 100%; background: var(--text); transform-origin: 0 50%; transform: scaleX(var(--steps-p, 0)); }
 
+/* Small print (notes under forms, the viewer, the gallery...) */
+.fine { font-size: .86rem; color: var(--muted); }
+
 /* ---------- Forms ---------- */
 .field { display: grid; gap: .35rem; }
 .field label, .field .label { font-weight: 600; font-size: .93rem; }
@@ -844,4 +847,34 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent-text); bo
   .idea-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -.9rem; padding: 0 .9rem .2rem; }
   .idea-grid::-webkit-scrollbar { display: none; }
   .idea-card { scroll-snap-align: start; }
+}
+
+/* ---------- Find more ideas: free 3D model sites ---------- */
+.more-ideas { margin-top: 1.6rem; display: grid; gap: .9rem; }
+.more-ideas-head { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; }
+.more-ideas-head h3 { font-size: 1.1rem; margin: 0; letter-spacing: -0.01em; }
+.more-ideas-head p { margin: 0; color: var(--muted); font-size: .92rem; flex: 1 1 22rem; }
+.model-sites { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.model-site {
+  position: relative; height: 100%; display: flex; align-items: flex-start; gap: .7rem; padding: .85rem .9rem;
+  border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none;
+  transition: border-color .25s, transform .35s var(--ease), box-shadow .3s;
+}
+.model-site:hover { border-color: transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--grad) border-box; transform: translateY(-2px); box-shadow: 0 12px 30px -18px var(--glow); }
+.model-site:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.ms-icon { flex: none; width: 36px; height: 36px; border-radius: 10px; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 1px var(--line); }
+.ms-icon img { width: 24px; height: 24px; object-fit: contain; }
+.ms-text { display: grid; gap: .15rem; min-width: 0; padding-right: .9rem; }
+.ms-text strong { font-size: .95rem; }
+.ms-text small { color: var(--muted); font-size: .78rem; line-height: 1.35; }
+.ms-ext { position: absolute; top: .7rem; right: .7rem; width: 14px; height: 14px; color: var(--muted); transition: color .2s, transform .3s var(--ease); }
+.model-site:hover .ms-ext { color: var(--accent-text); transform: translate(2px, -2px); }
+.more-ideas-note { margin: 0; }
+@media (max-width: 1100px) { .model-sites { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .more-ideas-head .btn { width: 100%; }
+  /* compact: one swipeable row */
+  .model-sites { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 70%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: .2rem; }
+  .model-sites::-webkit-scrollbar { display: none; }
+  .model-sites li { scroll-snap-align: start; }
 }

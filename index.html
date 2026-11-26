@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://fw-3d.github.io/preview/">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=17">
+<link rel="stylesheet" href="assets/css/site.css?v=19">
 <script>/* Mark dark mode before first paint, so the 3D logo and glows start in the right colours. */(function(){document.documentElement.classList.toggle("is-dark",window.matchMedia("(prefers-color-scheme: dark)").matches);})();</script>
 <script>
   // Pick how much 3D this device gets, before the page is drawn.
@@ -58,16 +58,16 @@
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
-<script src="assets/js/site.js?v=17" defer></script>
+<script src="assets/js/site.js?v=19" defer></script>
 <!-- Classic scripts (not modules), so the page also works when index.html is opened straight from the folder.
      Three.js itself is pulled in with import() from the CDN only when needed. -->
-<script src="assets/js/logo-data.js?v=17" defer></script>
-<script src="assets/js/hero3d.js?v=17" defer></script>
-<script src="assets/js/stl-core.js?v=17" defer></script>
-<script src="assets/js/stl-viewer.js?v=17" defer></script>
-<script src="assets/js/services3d.js?v=17" defer></script>
-<script src="assets/js/section-nav.js?v=17" defer></script>
-<script src="assets/js/ideas.js?v=17" defer></script>
+<script src="assets/js/logo-data.js?v=19" defer></script>
+<script src="assets/js/hero3d.js?v=19" defer></script>
+<script src="assets/js/stl-core.js?v=19" defer></script>
+<script src="assets/js/stl-viewer.js?v=19" defer></script>
+<script src="assets/js/services3d.js?v=19" defer></script>
+<script src="assets/js/section-nav.js?v=19" defer></script>
+<script src="assets/js/ideas.js?v=19" defer></script>
 </head>
 <body>
 <div class="preview-banner" role="note" style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:300;padding:.45rem .95rem;border-radius:999px;background:var(--grad,#FF3D6E);color:#222120;font:700 .78rem/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.03em;white-space:nowrap;box-shadow:0 8px 24px -8px rgba(0,0,0,.55);pointer-events:none">Preview — work in progress</div>
@@ -516,6 +516,37 @@
           <p class="fine idea-note">Example ideas to spark yours. The pictures are illustrations for now; photos of our own prints are coming.</p>
         </div>
       </details>
+      <!-- Free 3D model sites. Icons are each site's own small favicon, stored locally in assets/img/inspiration/. -->
+      <div class="more-ideas" id="find-ideas" data-reveal>
+        <div class="more-ideas-head">
+          <h3>Find more ideas</h3>
+          <p>Free 3D model sites. Found something you like? Send us the link or file and we'll quote it.</p>
+          <a class="btn btn-primary btn-sm" href="#quote" data-service="print">Send a link for a quote <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <ul class="model-sites">
+          <li><a class="model-site" href="https://www.thingiverse.com/" target="_blank" rel="noopener noreferrer">
+            <span class="ms-icon"><img src="assets/img/inspiration/thingiverse.png" alt="" width="28" height="28" loading="lazy"></span>
+            <span class="ms-text"><strong>Thingiverse</strong><small>One of the oldest and biggest libraries of free models.</small></span><svg class="ms-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg><span class="visually-hidden"> (opens in a new tab)</span>
+          </a></li>
+          <li><a class="model-site" href="https://makerworld.com/en" target="_blank" rel="noopener noreferrer">
+            <span class="ms-icon"><img src="assets/img/inspiration/makerworld.ico" alt="" width="28" height="28" loading="lazy"></span>
+            <span class="ms-text"><strong>MakerWorld</strong><small>Bambu Lab's library, with many print-ready designs.</small></span><svg class="ms-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg><span class="visually-hidden"> (opens in a new tab)</span>
+          </a></li>
+          <li><a class="model-site" href="https://www.printables.com/" target="_blank" rel="noopener noreferrer">
+            <span class="ms-icon"><img src="assets/img/inspiration/printables.ico" alt="" width="28" height="28" loading="lazy"></span>
+            <span class="ms-text"><strong>Printables</strong><small>Prusa's community library of free, well-tagged models.</small></span><svg class="ms-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg><span class="visually-hidden"> (opens in a new tab)</span>
+          </a></li>
+          <li><a class="model-site" href="https://thangs.com/" target="_blank" rel="noopener noreferrer">
+            <span class="ms-icon"><img src="assets/img/inspiration/thangs.ico" alt="" width="28" height="28" loading="lazy"></span>
+            <span class="ms-text"><strong>Thangs</strong><small>Searches models from many sites, even by shape.</small></span><svg class="ms-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg><span class="visually-hidden"> (opens in a new tab)</span>
+          </a></li>
+          <li><a class="model-site" href="https://cults3d.com/en" target="_blank" rel="noopener noreferrer">
+            <span class="ms-icon"><img src="assets/img/inspiration/cults.ico" alt="" width="28" height="28" loading="lazy"></span>
+            <span class="ms-text"><strong>Cults3D</strong><small>Free and paid designs, from gadgets to decor.</small></span><svg class="ms-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg><span class="visually-hidden"> (opens in a new tab)</span>
+          </a></li>
+        </ul>
+        <p class="fine more-ideas-note">Each model has its own license: check it before using a design for something you sell.</p>
+      </div>
     </div>
   </section>
 
